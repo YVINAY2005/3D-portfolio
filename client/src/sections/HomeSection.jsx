@@ -15,13 +15,13 @@ const HomeSection = () => {
       transition={{ duration: 0.8 }}
     >
       <motion.h1 
-        className="text-6xl md:text-8xl font-bold mb-4 tracking-tighter"
+        className="text-5xl md:text-7xl font-bold mb-4 tracking-tighter"
         initial={{ scale: 0.9 }}
         animate={{ scale: 1 }}
         transition={{ duration: 1, repeat: Infinity, repeatType: "reverse" }}
       >
         <span className="bg-gradient-to-r from-accent-primary to-accent-secondary bg-clip-text text-transparent">
-          CYBER PORTFOLIO
+          WELCOME TO MY PORTFOLIO
         </span>
       </motion.h1>
       

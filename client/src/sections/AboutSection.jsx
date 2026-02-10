@@ -6,9 +6,7 @@ const AboutSection = () => {
 
   const stats = [
     { label: 'Years Experience', value: '5+' },
-    { label: 'Projects Completed', value: '100+' },
-    { label: 'Technologies', value: '15+' },
-    { label: 'Happy Clients', value: '50+' }
+    { label: 'Projects Completed', value: '100+' }
   ]
 
   return (
@@ -85,66 +83,69 @@ const AboutSection = () => {
           transition={{ delay: 0.4, duration: 0.8 }}
         >
           {/* Profile visualization */}
-          <div className="glass-panel p-8 rounded-2xl">
-            <div className="relative">
-              {/* Avatar placeholder */}
-              <div className="w-48 h-48 mx-auto mb-6 rounded-full bg-gradient-to-br from-accent-primary/20 to-accent-secondary/20 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-accent-primary to-accent-secondary flex items-center justify-center">
-                  <span className="text-4xl font-bold text-white">JD</span>
-                </div>
-              </div>
+          <div className="glass-panel p-8 rounded-2xl flex flex-col items-center justify-center">
+            <h3 className="text-2xl font-bold tracking-[0.3em] text-cyan-300 mb-8">
+              Y VINAY KUMAR
+            </h3>
 
-              {/* Skills visualization */}
-              <div className="space-y-4">
-                <h3 className="text-xl font-semibold text-white mb-4 text-center">Core Expertise</h3>
+            <div className="relative group">
+              {/* Animated outer ring */}
+              <motion.div 
+                className="absolute -inset-6 rounded-full border-4 border-dashed border-cyan-300 shadow-[0_0_40px_rgba(34,211,238,0.6)] group-hover:border-cyan-200 group-hover:shadow-[0_0_60px_rgba(34,211,238,0.8)] transition-all duration-500"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              />
+              
+              {/* Profile Image Container */}
+              <motion.div 
+                className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-cyan-300 shadow-[0_0_60px_rgba(34,211,238,1),inset_0_0_30px_rgba(34,211,238,0.5)] cursor-pointer group-hover:shadow-[0_0_100px_rgba(34,211,238,1),inset_0_0_50px_rgba(34,211,238,0.8)] group-hover:border-white transition-all duration-500"
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: "spring", stiffness: 300, damping: 15 }}
+              >
+                {/* Main Image */}
+                <img 
+                  src="https://via.placeholder.com/400" 
+                  alt="Profile" 
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                
+                {/* Hover Overlay */}
+                <motion.div 
+                  className="absolute inset-0 bg-gradient-to-t from-accent-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-8"
+                >
+                  <span className="text-white font-bold tracking-wider text-sm">CYBER ENTITY</span>
+                </motion.div>
+              </motion.div>
 
-                {[
-                  { skill: 'WebGL & 3D Graphics', level: 95 },
-                  { skill: 'React & Modern JS', level: 90 },
-                  { skill: 'Creative Development', level: 85 },
-                  { skill: 'Performance Optimization', level: 80 }
-                ].map((item, index) => (
-                  <motion.div
-                    key={item.skill}
-                    className="space-y-2"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.8 + index * 0.1, duration: 0.5 }}
-                  >
-                    <div className="flex justify-between text-sm">
-                      <span className="text-white/80">{item.skill}</span>
-                      <span className="text-accent-primary">{item.level}%</span>
-                    </div>
-                    <div className="w-full bg-white/10 rounded-full h-2">
-                      <motion.div
-                        className="bg-gradient-to-r from-accent-primary to-accent-secondary h-2 rounded-full"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${item.level}%` }}
-                        transition={{ delay: 1 + index * 0.1, duration: 1, ease: "easeOut" }}
-                      />
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+              {/* Floating decorative elements around circle */}
+              <motion.div 
+                className="absolute -top-4 -left-4 w-6 h-6 bg-cyan-300 rounded-full shadow-[0_0_25px_rgba(34,211,238,1)]"
+                animate={{ 
+                  y: [0, -20, 0],
+                  opacity: [0.7, 1, 0.7],
+                  scale: [1, 1.2, 1]
+                }}
+                transition={{ duration: 3, repeat: Infinity }}
+              />
             </div>
           </div>
 
           {/* Floating elements */}
           <motion.div
-            className="absolute -top-4 -right-4 w-8 h-8 bg-accent-primary/30 rounded-full blur-sm"
+            className="absolute -top-8 -right-8 w-12 h-12 bg-cyan-300/40 rounded-full blur-md shadow-[0_0_30px_rgba(34,211,238,0.8)]"
             animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.3, 0.6, 0.3]
+              scale: [1, 1.3, 1],
+              opacity: [0.5, 0.8, 0.5]
             }}
-            transition={{ duration: 3, repeat: Infinity }}
+            transition={{ duration: 4, repeat: Infinity }}
           />
           <motion.div
-            className="absolute -bottom-4 -left-4 w-6 h-6 bg-accent-secondary/30 rounded-full blur-sm"
+            className="absolute -bottom-8 -left-8 w-10 h-10 bg-cyan-300/30 rounded-full blur-md shadow-[0_0_20px_rgba(34,211,238,0.6)]"
             animate={{
-              scale: [1.2, 1, 1.2],
-              opacity: [0.4, 0.2, 0.4]
+              scale: [1.3, 1, 1.3],
+              opacity: [0.6, 0.3, 0.6]
             }}
-            transition={{ duration: 2, repeat: Infinity, delay: 1 }}
+            transition={{ duration: 3, repeat: Infinity, delay: 1 }}
           />
         </motion.div>
       </div>

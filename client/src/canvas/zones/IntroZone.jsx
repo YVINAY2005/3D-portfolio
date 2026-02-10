@@ -1,11 +1,17 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float, Text, Sphere, Torus } from '@react-three/drei'
 import * as THREE from 'three'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger)
 
 const IntroZone = ({ position }) => {
   const groupRef = useRef()
   const particlesRef = useRef()
+  const textRef = useRef()
 
   // Generate random particles once
   const particles = useMemo(() => {
@@ -20,6 +26,45 @@ const IntroZone = ({ position }) => {
     }))
   }, [])
 
+  // ScrollTrigger animations
+  useEffect(() => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "body",
+        start: "top top",
+        end: "15% top",
+        scrub: 1,
+        onEnter: () => {
+          // Animate text entrance
+          if (textRef.current) {
+            gsap.fromTo(textRef.current.position,
+              { y: -5 },
+              { y: -3, duration: 1, ease: "power2.out" }
+            )
+          }
+        }
+      }
+    })
+
+    // Animate particles based on scroll
+    if (particlesRef.current) {
+      particlesRef.current.children.forEach((child, i) => {
+        if (child.material) {
+          child.material.transparent = true
+          tl.to(child.material, {
+            opacity: 0.3,
+            duration: 0.5,
+            ease: "power2.inOut"
+          }, i * 0.05) // Manual stagger
+        }
+      })
+    }
+
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill())
+    }
+  }, [])
+
   // Animated floating geometry
   useFrame((state) => {
     const time = state.clock.getElapsedTime()
@@ -27,7 +72,7 @@ const IntroZone = ({ position }) => {
       groupRef.current.rotation.y += 0.005
       groupRef.current.rotation.x += 0.002
     }
-    
+
     // Animate particles manually to save on Float component overhead
     if (particlesRef.current) {
       particlesRef.current.children.forEach((child, i) => {
@@ -97,6 +142,7 @@ const IntroZone = ({ position }) => {
       {/* Welcome text */}
       <Float speed={0.5} rotationIntensity={0.1} floatIntensity={0.2}>
         <Text
+          ref={textRef}
           position={[0, -3, 0]}
           fontSize={0.8}
           color="#ffffff"

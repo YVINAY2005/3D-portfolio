@@ -2,22 +2,15 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
-import morgan from 'morgan'
 import rateLimit from 'express-rate-limit'
 import dotenv from 'dotenv'
-import connectDB from './config/database.js'
-import contactRoutes from './routes/contact.js'
-import errorHandler from './middleware/errorHandler.js'
 
 // Load environment variables
 dotenv.config()
 
 // Create Express app
 const app = express()
-const PORT = process.env.PORT || 5000
-
-// Connect to MongoDB
-connectDB()
+const PORT = process.env.PORT || 5001
 
 // Security middleware
 app.use(helmet({
@@ -26,14 +19,14 @@ app.use(helmet({
 
 // CORS configuration
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: 'http://localhost:5174',
   credentials: true
 }))
 
 // Rate limiting
 const limiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100, // limit each IP to 100 requests per windowMs
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
   message: {
     error: 'Too many requests from this IP, please try again later.'
   },
@@ -50,11 +43,6 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 // Compression middleware
 app.use(compression())
 
-// Logging middleware
-if (process.env.NODE_ENV === 'development') {
-  app.use(morgan('dev'))
-}
-
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -65,8 +53,26 @@ app.get('/api/health', (req, res) => {
   })
 })
 
-// API routes
-app.use('/api/contact', contactRoutes)
+// Contact endpoint
+app.post('/api/contact', (req, res) => {
+  const { name, email, message } = req.body
+
+  // Basic validation
+  if (!name || !email || !message) {
+    return res.status(400).json({
+      error: 'Validation error',
+      message: 'Name, email, and message are required'
+    })
+  }
+
+  // Simulate processing (in real app, save to database/send email)
+  console.log('Contact form submission:', { name, email, message })
+
+  res.status(200).json({
+    success: true,
+    message: 'Message sent successfully!'
+  })
+})
 
 // 404 handler
 app.use('*', (req, res) => {
@@ -77,12 +83,18 @@ app.use('*', (req, res) => {
 })
 
 // Error handling middleware
-app.use(errorHandler)
+app.use((err, req, res, next) => {
+  console.error(err.stack)
+  res.status(500).json({
+    error: 'Internal server error',
+    message: 'Something went wrong on the server'
+  })
+})
 
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`)
-  console.log(`📱 Client URL: ${process.env.CLIENT_URL || 'http://localhost:5173'}`)
+  console.log(`📱 Client URL: http://localhost:5174`)
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`)
 })
 

@@ -38,7 +38,7 @@ const SkillsSection = () => {
           transition={{ duration: 0.8 }}
         >
           <h2 className="text-3xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-accent-primary to-accent-secondary bg-clip-text text-transparent">
-            Technical Arsenal
+            MY SKILLS
           </h2>
           <p className="text-base md:text-xl text-white/70 max-w-2xl mx-auto">
             A fusion of design, code, and 3D graphics to build the next generation of web experiences.

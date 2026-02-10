@@ -1,10 +1,83 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float, Text, Box, MeshWobbleMaterial, Octahedron } from '@react-three/drei'
 import * as THREE from 'three'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger)
 
 const ProjectsZone = ({ position }) => {
   const groupRef = useRef()
+  const projectsRef = useRef()
+  const coreRef = useRef()
+
+  // ScrollTrigger animations for Projects zone
+  useEffect(() => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "body",
+        start: "55% top",
+        end: "75% top",
+        scrub: 1,
+        onEnter: () => {
+          // Wobble the central core
+          if (coreRef.current && coreRef.current.material) {
+            gsap.to(coreRef.current.material, {
+              factor: 0.8,
+              duration: 1,
+              ease: "power2.inOut"
+            })
+          }
+        },
+        onLeaveBack: () => {
+          if (coreRef.current && coreRef.current.material) {
+            gsap.to(coreRef.current.material, {
+              factor: 0.6,
+              duration: 1,
+              ease: "power2.inOut"
+            })
+          }
+        }
+      }
+    })
+
+    // Animate project boxes entrance with stagger
+    if (projectsRef.current) {
+      projectsRef.current.children.forEach((child, i) => {
+        tl.fromTo(child.scale,
+          { x: 0, y: 0, z: 0 },
+          { x: 1, y: 1, z: 1, duration: 0.8, ease: "back.out(1.7)" },
+          i * 0.1 // Stagger
+        )
+
+        tl.fromTo(child.rotation,
+          { y: -Math.PI },
+          { y: 0, duration: 0.8, ease: "back.out(1.7)" },
+          i * 0.1
+        )
+
+        // Find mesh for opacity animation
+        // Float component structure: Group -> Group -> Mesh
+        const mesh = child.children[0]?.children?.find(c => c.type === 'Mesh') || 
+                     child.children.find(c => c.type === 'Mesh')
+                     
+        if (mesh && mesh.material) {
+          mesh.material.transparent = true
+          tl.fromTo(mesh.material,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.8 },
+            i * 0.1
+          )
+        }
+      })
+    }
+
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill())
+    }
+  }, [])
 
   useFrame((state) => {
     if (groupRef.current) {
@@ -37,7 +110,7 @@ const ProjectsZone = ({ position }) => {
     <group ref={groupRef} position={position}>
       {/* Central data core */}
       <Float speed={2} rotationIntensity={1} floatIntensity={1}>
-        <Octahedron args={[1, 0]}>
+        <Octahedron args={[1, 0]} ref={coreRef}>
           <MeshWobbleMaterial
             color="#00ff00"
             speed={1}
@@ -49,19 +122,21 @@ const ProjectsZone = ({ position }) => {
       </Float>
 
       {/* Floating project boxes */}
-      {projects.map((proj, i) => (
-        <Float key={i} speed={1.5} rotationIntensity={0.5} floatIntensity={1}>
-          <Box position={proj.pos} args={[proj.scale, proj.scale, proj.scale]}>
-            <meshStandardMaterial
-              color={proj.color}
-              emissive={proj.color}
-              emissiveIntensity={0.5}
-              transparent
-              opacity={0.8}
-            />
-          </Box>
-        </Float>
-      ))}
+      <group ref={projectsRef}>
+        {projects.map((proj, i) => (
+          <Float key={i} speed={1.5} rotationIntensity={0.5} floatIntensity={1}>
+            <Box position={proj.pos} args={[proj.scale, proj.scale, proj.scale]}>
+              <meshStandardMaterial
+                color={proj.color}
+                emissive={proj.color}
+                emissiveIntensity={0.5}
+                transparent
+                opacity={0.8}
+              />
+            </Box>
+          </Float>
+        ))}
+      </group>
 
       {/* Data streams (lines) */}
       {connectionLines.map((line, i) => (

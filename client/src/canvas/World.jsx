@@ -35,53 +35,106 @@ const World = () => {
     handleResize()
     window.addEventListener('resize', handleResize)
 
-    // Create camera animation timeline
+    // Create advanced camera animation timeline
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: "body",
         start: "top top",
         end: "bottom bottom",
-        scrub: 1,
+        scrub: 1.5, // Smoother scrubbing
         onUpdate: (self) => {
           const progress = self.progress
           useStore.getState().setScrollProgress(progress)
-          
+
           // Determine current zone based on scroll progress
           if (progress < 0.1) setCurrentZone('home')
-          else if (progress < 0.3) setCurrentZone('about')
-          else if (progress < 0.5) setCurrentZone('skills')
-          else if (progress < 0.7) setCurrentZone('projects')
-          else setCurrentZone('contact')
+          else if (progress < 0.25) setCurrentZone('about')
+          else if (progress < 0.45) setCurrentZone('skills')
+          else if (progress < 0.65) setCurrentZone('projects')
+          else if (progress < 0.85) setCurrentZone('contact')
+          else setCurrentZone('thanks')
         }
       }
     })
 
-    // Camera movement through zones
-    tl.to(camera.position, {
+    // Advanced camera movement with rotation and FOV changes
+    tl.to([camera.position, camera.rotation], {
       z: -5,
+      rotationX: 0.1,
+      rotationY: 0.05,
       duration: 1,
-      ease: "none"
-    })
-    .to(camera.position, {
+      ease: "power2.inOut"
+    }, 0)
+    .to(camera, {
+      fov: 70,
+      duration: 0.5,
+      ease: "power2.inOut"
+    }, 0.2)
+
+    .to([camera.position, camera.rotation], {
       z: -10,
+      rotationX: -0.1,
+      rotationY: -0.1,
       duration: 1,
-      ease: "none"
-    })
-    .to(camera.position, {
+      ease: "power2.inOut"
+    }, 1)
+    .to(camera, {
+      fov: 75,
+      duration: 0.5,
+      ease: "power2.inOut"
+    }, 1.2)
+
+    .to([camera.position, camera.rotation], {
       z: -15,
+      rotationX: 0.05,
+      rotationY: 0.15,
       duration: 1,
-      ease: "none"
-    })
-    .to(camera.position, {
+      ease: "power2.inOut"
+    }, 2)
+    .to(camera, {
+      fov: 65,
+      duration: 0.5,
+      ease: "power2.inOut"
+    }, 2.3)
+
+    .to([camera.position, camera.rotation], {
       z: -20,
+      rotationX: -0.05,
+      rotationY: -0.2,
       duration: 1,
-      ease: "none"
-    })
-    .to(camera.position, {
+      ease: "power2.inOut"
+    }, 3)
+    .to(camera, {
+      fov: 80,
+      duration: 0.5,
+      ease: "power2.inOut"
+    }, 3.4)
+
+    .to([camera.position, camera.rotation], {
       z: -25,
+      rotationX: 0,
+      rotationY: 0,
       duration: 1,
-      ease: "none"
-    })
+      ease: "power2.inOut"
+    }, 4)
+    .to(camera, {
+      fov: 75,
+      duration: 0.5,
+      ease: "power2.inOut"
+    }, 4.5)
+
+    .to([camera.position, camera.rotation], {
+      z: -30,
+      rotationX: 0.2,
+      rotationY: 0.1,
+      duration: 1,
+      ease: "power2.inOut"
+    }, 5)
+    .to(camera, {
+      fov: 60,
+      duration: 0.5,
+      ease: "power2.inOut"
+    }, 5.5)
 
     return () => {
       window.removeEventListener('resize', handleResize)

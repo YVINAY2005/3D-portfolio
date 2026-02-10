@@ -1,11 +1,74 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float, Text, Octahedron, Icosahedron } from '@react-three/drei'
 import * as THREE from 'three'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger)
 
 const SkillsZone = ({ position }) => {
   const groupRef = useRef()
   const skillsRef = useRef()
+  const icosaRef = useRef()
+
+  // ScrollTrigger animations for Skills zone
+  useEffect(() => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "body",
+        start: "35% top",
+        end: "55% top",
+        scrub: 1,
+        onEnter: () => {
+          // Pulse the central icosahedron
+          if (icosaRef.current && icosaRef.current.material) {
+            gsap.to(icosaRef.current.material, {
+              emissiveIntensity: 0.3,
+              duration: 1,
+              ease: "power2.inOut"
+            })
+          }
+        },
+        onLeaveBack: () => {
+          if (icosaRef.current && icosaRef.current.material) {
+            gsap.to(icosaRef.current.material, {
+              emissiveIntensity: 0.1,
+              duration: 1,
+              ease: "power2.inOut"
+            })
+          }
+        }
+      }
+    })
+
+    // Animate skill nodes entrance with stagger
+    if (skillsRef.current) {
+      skillsRef.current.children.forEach((child, i) => {
+        tl.fromTo(child.scale,
+          { x: 0, y: 0, z: 0 },
+          { x: 1, y: 1, z: 1, duration: 0.6, ease: "back.out(1.7)" },
+          i * 0.05 // Stagger
+        )
+
+        // Find the mesh inside the group to animate opacity
+        const mesh = child.children.find(c => c.type === 'Mesh')
+        if (mesh && mesh.material) {
+          mesh.material.transparent = true
+          tl.fromTo(mesh.material,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.6 },
+            i * 0.05
+          )
+        }
+      })
+    }
+
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill())
+    }
+  }, [])
 
   // Procedural motion
   useFrame((state) => {
@@ -50,7 +113,7 @@ const SkillsZone = ({ position }) => {
     <group ref={groupRef} position={position}>
       {/* Central geometric field */}
       <Float speed={1.5} rotationIntensity={0.8} floatIntensity={1}>
-        <Icosahedron args={[1.5, 0]} position={[0, 0, 0]}>
+        <Icosahedron ref={icosaRef} args={[1.5, 0]} position={[0, 0, 0]}>
           <meshStandardMaterial
             color="#ffffff"
             emissive="#ffffff"

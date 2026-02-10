@@ -21,7 +21,7 @@ function App() {
   useLenis()
 
   return (
-    <div className="relative w-full h-[500vh] overflow-x-hidden">
+    <div className="relative w-full h-[600vh] overflow-x-hidden">
       {/* Scroll Container Placeholder for GSAP ScrollTrigger */}
       <div className="absolute inset-0 pointer-events-none" />
 
@@ -72,18 +72,24 @@ function App() {
     {/* UI Overlays */}
     <UI />
 
-    {/* Lenis Smooth Scrolling */}
+      {/* Lenis Smooth Scrolling */}
       <Lenis
         options={{
-          duration: 1.2,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          duration: 1.4,
+          easing: (t) => {
+            // Custom easing for smoother feel
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+          },
           direction: 'vertical',
           gestureDirection: 'vertical',
           smooth: true,
-          mouseMultiplier: 1,
-          smoothTouch: false,
-          touchMultiplier: 2,
+          mouseMultiplier: 1.2,
+          smoothTouch: true,
+          touchMultiplier: 1.8,
           infinite: false,
+          lerp: 0.08, // Lower for smoother interpolation
+          wheelMultiplier: 0.8,
+          normalizeWheel: true,
         }}
       />
     </div>

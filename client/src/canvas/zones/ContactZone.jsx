@@ -1,12 +1,18 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float, Text, Cylinder, TorusKnot } from '@react-three/drei'
 import * as THREE from 'three'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger)
 
 const ContactZone = ({ position }) => {
   const groupRef = useRef()
   const particlesRef = useRef()
   const screensRef = useRef()
+  const torusRef = useRef()
 
   const particles = useMemo(() => {
     return Array.from({ length: 40 }, () => ({
@@ -18,6 +24,64 @@ const ContactZone = ({ position }) => {
       color: new THREE.Color().setHSL(Math.random(), 0.8, 0.6),
       speed: 0.1 + Math.random() * 0.2
     }))
+  }, [])
+
+  // ScrollTrigger animations for Contact zone
+  useEffect(() => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "body",
+        start: "75% top",
+        end: "95% top",
+        scrub: 1,
+        onEnter: () => {
+          // Animate torus knot pulsing
+          if (torusRef.current && torusRef.current.material) {
+            gsap.to(torusRef.current.material, {
+              emissiveIntensity: 0.8,
+              duration: 1,
+              ease: "power2.inOut"
+            })
+          }
+        },
+        onLeaveBack: () => {
+          if (torusRef.current && torusRef.current.material) {
+            gsap.to(torusRef.current.material, {
+              emissiveIntensity: 0.4,
+              duration: 1,
+              ease: "power2.inOut"
+            })
+          }
+        }
+      }
+    })
+
+    // Animate terminal screens entrance
+    if (screensRef.current) {
+      screensRef.current.children.forEach((child, i) => {
+        tl.fromTo(child.scale,
+          { x: 0, y: 0, z: 0 },
+          { x: 1, y: 1, z: 1, duration: 0.6, ease: "back.out(1.7)" },
+          i * 0.1 // Stagger
+        )
+
+        // Animate opacity for all meshes within the screen group
+        child.children.forEach(mesh => {
+          if (mesh.material) {
+            mesh.material.transparent = true
+            tl.fromTo(mesh.material,
+              { opacity: 0 },
+              { opacity: mesh.material.opacity || 1, duration: 0.6 },
+              i * 0.1
+            )
+          }
+        })
+      })
+    }
+
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill())
+    }
   }, [])
 
   // Procedural motion
@@ -106,7 +170,7 @@ const ContactZone = ({ position }) => {
 
       {/* Communication torus knot */}
       <Float speed={0.8} rotationIntensity={0.6} floatIntensity={0.4}>
-        <TorusKnot args={[1.5, 0.3, 32, 6]} position={[0, 2, 0]}>
+        <TorusKnot args={[1.5, 0.3, 32, 6]} position={[0, 2, 0]} ref={torusRef}>
           <meshStandardMaterial
             color="#ff00ff"
             emissive="#ff00ff"
