@@ -19,7 +19,7 @@ app.use(helmet({
 
 // CORS configuration
 app.use(cors({
-  origin: 'http://localhost:5174',
+  origin: process.env.CLIENT_URL || 'http://localhost:5174',
   credentials: true
 }))
 
@@ -94,7 +94,7 @@ app.use((err, req, res, next) => {
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`)
-  console.log(`📱 Client URL: http://localhost:5174`)
+  console.log(`📱 Client URL: ${process.env.CLIENT_URL || 'http://localhost:5174'}`)
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`)
 })
 

@@ -1,8 +1,45 @@
 import { motion } from 'framer-motion'
+import { useState } from 'react'
 import { useStore } from '../store'
 
 const ContactSection = () => {
   const { currentZone } = useStore()
+  const [status, setStatus] = useState('')
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: ''
+  })
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setStatus('sending')
+    
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001/api'
+      const response = await fetch(`${apiUrl}/contact`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      if (response.ok) {
+        setStatus('success')
+        setFormData({ name: '', email: '', message: '' })
+      } else {
+        setStatus('error')
+      }
+    } catch (error) {
+      console.error('Submission error:', error)
+      setStatus('error')
+    }
+  }
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
 
   return (
     <motion.div
@@ -71,12 +108,16 @@ const ContactSection = () => {
             initial={{ x: 50, opacity: 0 }}
             animate={{ x: currentZone === 'contact' ? 0 : 50, opacity: currentZone === 'contact' ? 1 : 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            onSubmit={(e) => e.preventDefault()}
+            onSubmit={handleSubmit}
           >
             <div>
               <label className="block text-[10px] uppercase tracking-widest text-white/40 mb-1">Name</label>
               <input
                 type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-accent-primary transition-colors"
                 placeholder="Your Name"
               />
@@ -85,6 +126,10 @@ const ContactSection = () => {
               <label className="block text-[10px] uppercase tracking-widest text-white/40 mb-1">Email</label>
               <input
                 type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-accent-primary transition-colors"
                 placeholder="your@email.com"
               />
@@ -92,16 +137,27 @@ const ContactSection = () => {
             <div>
               <label className="block text-[10px] uppercase tracking-widest text-white/40 mb-1">Message</label>
               <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                required
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-accent-primary transition-colors h-24 resize-none"
                 placeholder="How can I help you?"
               />
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 bg-gradient-to-r from-accent-primary to-accent-secondary text-black font-bold rounded-lg hover:opacity-90 transition-opacity uppercase tracking-widest btn-3d pulse-glow depth-1 text-xs"
+              disabled={status === 'sending'}
+              className="w-full py-2.5 bg-gradient-to-r from-accent-primary to-accent-secondary text-black font-bold rounded-lg hover:opacity-90 transition-opacity uppercase tracking-widest btn-3d pulse-glow depth-1 text-xs disabled:opacity-50"
             >
-              Send Signal
+              {status === 'sending' ? 'Transmitting...' : 'Send Signal'}
             </button>
+            {status === 'success' && (
+              <p className="text-green-400 text-[10px] text-center mt-2">Message received! I'll get back to you soon.</p>
+            )}
+            {status === 'error' && (
+              <p className="text-red-400 text-[10px] text-center mt-2">Transmission failed. Please try again.</p>
+            )}
           </motion.form>
         </div>
       </div>
